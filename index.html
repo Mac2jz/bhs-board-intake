@@ -7,7 +7,7 @@
 *{box-sizing:border-box}body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px}
 header{background:var(--teal);color:#fff;padding:12px 24px;display:flex;align-items:center;gap:24px}
 header a{color:#fff;text-decoration:none;opacity:.9;cursor:pointer}header a:hover{opacity:1;text-decoration:underline}
-.brand{font-weight:700;font-size:18px}.sp{flex:1}
+.brand{font-weight:700;font-size:18px}.sp{flex:1}#nav{display:flex;gap:24px}
 .demo{background:#FFF3D6;border-bottom:1px solid #F3D9A4;padding:8px 24px;font-size:13px}
 main{max-width:1280px;margin:0 auto;padding:20px 24px 60px}
 h1{font-size:26px;margin:4px 0 2px}h2{font-size:19px;margin:26px 0 8px;color:var(--teal)}
@@ -23,7 +23,7 @@ th{background:#EAF3F7;font-weight:600;font-size:13px}
 .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:#EEE;margin-right:4px;white-space:nowrap}
 .b-manual{background:#FFF3D6}.b-spreadsheet{background:#E3F1E6}.b-sql{background:#E4ECFA}.b-api{background:#F1E6F7}
 .st-empty{color:var(--r)}.st-progress{color:var(--y)}.st-full{color:var(--g)}.st-signed{color:var(--g);font-weight:700}
-.bar{height:8px;background:#EEE;border-radius:4px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--teal)}
+.bar{height:8px;background:#EEF2F4;border:1px solid #B9C7CE;border-radius:4px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--teal)}
 input[type=text],select,textarea{font:inherit;border:1px solid #BBB;border-radius:4px;padding:5px 6px;width:100%;background:#FFFDF3}
 input.num{text-align:right}input.err{border-color:var(--r);background:#FDECEA}
 td.calc{background:#F2F2F2}.grid td{padding:4px}.grid input{min-width:80px}
@@ -186,7 +186,9 @@ function dashboard() {
   let h = `<a href="#/" class="small">&larr; All packages</a><div class="row" style="justify-content:space-between"><div><h1>${esc(p.label)} ${L ? '<span class="badge">Closed</span>' : '<span class="badge b-spreadsheet">Open</span>'}</h1><div class="muted">${monthsText(p.start, p.end)} &middot; ${ready} of ${sts.length} forms complete</div></div>
   <div class="row"><button class="btn ghost small" onclick="pkg().locked=${L ? 0 : 1};save();render()">${L ? "Reopen package" : "Close package"}</button>
   <button class="btn ghost" ${L ? "disabled" : ""} onclick="loadSample();render()">Load sample data</button><button class="btn ghost" ${L ? "disabled" : ""} onclick="if(confirm('Clear everything you entered in this package?')){S.cells[PID]={};S.signed[PID]={};save();render()}">Clear all</button></div></div>
-  <div class="card"><div class="bar" style="height:12px"><i style="width:${Math.round(ready / sts.length * 100)}%"></i></div></div>`;
+  <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b>Package progress</b><span>${ready} of ${sts.length} forms complete (${Math.round(ready / sts.length * 100)}%)</span></div>
+  <div class="bar" style="height:12px"><i style="width:${Math.round(ready / sts.length * 100)}%"></i></div>
+  <div class="small muted" style="margin-top:6px">A form counts as complete once every field is filled or it is signed off.</div></div>`;
   const ch = checks();
   if (ch.length) h += `<h2>Numbers that don't tie yet</h2>` + ch.map(c => `<div class="warn">${esc(c)}</div>`).join("");
   for (const [sec, items] of Object.entries(sections)) {
