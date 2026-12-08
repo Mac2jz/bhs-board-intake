@@ -30,16 +30,60 @@ td.calc{background:#F2F2F2}.grid td{padding:4px}.grid input{min-width:80px}
 .warn{background:#FFF8E5;border:1px solid #F3D9A4;border-radius:6px;padding:8px 12px;margin:6px 0}
 .row{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 </style></head><body>
-<header><span class="brand">Board Package</span>
-<a href="#/">Status</a><a href="#/sources">Data sources</a><a href="#/export">Build deck</a>
-<span class="sp"></span><span class="small">Q2 FY2027</span></header>
+<header><a class="brand" href="#/">Board Package</a><a href="#/">All packages</a><span id="nav"></span>
+<span class="sp"></span><span class="small" id="pkglabel"></span></header>
 <div class="demo"><b>Live demo.</b> Everything you type stays in this browser only. Nothing is sent anywhere. The real tool saves to a shared database so many people can contribute over the quarter, and builds the finished deck.</div>
 <main id="app"></main>
 <script>
 const CATALOG = {"datasets": [{"id": "income_statement", "section": "Financials", "title": "Income statement", "slides": [3, 4], "owner": "Controller", "cadence": "Quarterly, after month 3 close", "source": "sql", "units": "$mm", "kind": "grid", "cols": [{"key": "q", "label": "Quarter", "type": "num", "src": null, "choices": null}, {"key": "bud", "label": "Budget", "type": "num", "src": null, "choices": null}, {"key": "py", "label": "Prior Yr", "type": "num", "src": null, "choices": null}, {"key": "ytd", "label": "YTD", "type": "num", "src": null, "choices": null}, {"key": "ytdb", "label": "YTD Bud.", "type": "num", "src": null, "choices": null}, {"key": "ltm", "label": "LTM", "type": "num", "src": null, "choices": null}, {"key": "ltmb", "label": "LTM Bud.", "type": "num", "src": null, "choices": null}, {"key": "pyytd", "label": "PY YTD", "type": "num", "src": null, "choices": null}, {"key": "pyltm", "label": "PY LTM", "type": "num", "src": null, "choices": null}], "note": "Enter costs as positive numbers. PY YTD and PY LTM drive the growth line.", "rows": [{"key": "revenue", "label": "Net revenue", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "labor", "label": "Direct labor and benefits", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "program", "label": "Program and occupancy costs", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "insurance", "label": "Insurance", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "ga", "label": "Corporate G&A", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "qoe", "label": "QoE adjustments", "src": "spreadsheet", "fmt": null, "cols": null, "help": null}], "seed": []}, {"id": "ebitda_recon", "section": "Financials", "title": "EBITDA adjustments (QoE)", "slides": [5], "owner": "CFO", "cadence": "Quarterly", "source": "spreadsheet", "units": "$mm", "kind": "grid", "cols": [{"key": "q", "label": "Quarter", "type": "num", "src": null, "choices": null}, {"key": "ytd", "label": "YTD", "type": "num", "src": null, "choices": null}, {"key": "ltm", "label": "LTM", "type": "num", "src": null, "choices": null}, {"key": "pyltm", "label": "PY LTM", "type": "num", "src": null, "choices": null}], "note": "Carry forward from the QoE rollforward. Reported EBITDA comes from the income statement.", "rows": [{"key": "related_party", "label": "Related-party fees and rent", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "ins_reserves", "label": "Insurance reserves", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "gov_relief", "label": "Government relief funding", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "closed", "label": "Closed locations", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "one_time", "label": "One-time costs", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "other", "label": "Other", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "pro_forma", "label": "Pro forma and run-rate items", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "new_count", "label": "New adjustments this quarter (count)", "src": "manual", "fmt": "int", "cols": ["q"], "help": null}], "seed": []}, {"id": "service_line", "section": "Financials", "title": "Revenue and contribution by service line", "slides": [6], "owner": "FP&A", "cadence": "Quarterly, after close", "source": "sql", "units": "$mm", "kind": "grid", "cols": [{"key": "q_rev", "label": "Qtr revenue", "type": "num", "src": null, "choices": null}, {"key": "q_con", "label": "Qtr contribution", "type": "num", "src": null, "choices": null}, {"key": "q_bud", "label": "Qtr budget contrib.", "type": "num", "src": null, "choices": null}, {"key": "ytd_rev", "label": "YTD revenue", "type": "num", "src": null, "choices": null}, {"key": "ytd_con", "label": "YTD contribution", "type": "num", "src": null, "choices": null}, {"key": "ytd_bud", "label": "YTD budget contrib.", "type": "num", "src": null, "choices": null}], "note": "Contribution = revenue less location-level costs. Budget = budgeted contribution.", "rows": [{"key": "supported_living", "label": "Supported living", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "crisis", "label": "Crisis services", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "group_homes", "label": "Group homes", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "childrens", "label": "Children's services", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "autism", "label": "Autism", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "day", "label": "Day services", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "case_mgmt", "label": "Case management", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "home_health", "label": "Home health", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "vocational", "label": "Vocational and consulting", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "closed", "label": "Closed locations", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "corporate", "label": "Corporate administration", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "passthrough", "label": "Pass-through entity", "src": null, "fmt": null, "cols": null, "help": null}], "seed": []}, {"id": "state_bva", "section": "Financials", "title": "Contribution by state vs. budget", "slides": [7], "owner": "FP&A", "cadence": "Quarterly, after close", "source": "sql", "units": "$mm", "kind": "grid", "cols": [{"key": "q_act", "label": "Qtr actual", "type": "num", "src": null, "choices": null}, {"key": "q_bud", "label": "Qtr budget", "type": "num", "src": null, "choices": null}, {"key": "ytd_act", "label": "YTD actual", "type": "num", "src": null, "choices": null}, {"key": "ytd_bud", "label": "YTD budget", "type": "num", "src": null, "choices": null}], "note": "", "rows": [{"key": "in", "label": "Indiana", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "ga", "label": "Georgia", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "nj", "label": "New Jersey", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "mo", "label": "Missouri", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "oh", "label": "Ohio", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "nh", "label": "New Hampshire", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "ct", "label": "Connecticut", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "md", "label": "Maryland", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "vt", "label": "Vermont", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "ca", "label": "California", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "az", "label": "Arizona", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "other", "label": "All other states", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "corporate", "label": "Corporate administration", "src": null, "fmt": null, "cols": null, "help": null}], "seed": []}, {"id": "state_rev_change", "section": "Financials", "title": "LTM revenue change by state", "slides": [8], "owner": "FP&A", "cadence": "Quarterly", "source": "sql", "units": "$mm", "kind": "grid", "cols": [{"key": "chg", "label": "Change vs. PY LTM", "type": "num", "src": null, "choices": null}], "note": "LTM revenue vs. prior-year LTM, excluding closed locations and Pass-through entity.", "rows": [{"key": "in", "label": "Indiana", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "ga", "label": "Georgia", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "nj", "label": "New Jersey", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "mo", "label": "Missouri", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "oh", "label": "Ohio", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "nh", "label": "New Hampshire", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "ct", "label": "Connecticut", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "md", "label": "Maryland", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "vt", "label": "Vermont", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "ca", "label": "California", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "az", "label": "Arizona", "src": null, "fmt": null, "cols": null, "help": null}], "seed": []}, {"id": "ebitda_bridge", "section": "Financials", "title": "Adjusted EBITDA bridge drivers", "slides": [8], "owner": "FP&A", "cadence": "Quarterly", "source": "spreadsheet", "units": "$mm", "kind": "grid", "cols": [{"key": "val", "label": "Impact", "type": "num", "src": null, "choices": null}], "note": "Prior-year and current LTM adjusted EBITDA come from the QoE form. Drivers should add up to the change.", "rows": [{"key": "census", "label": "Census and volume", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "rates", "label": "Rates and reimbursement", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "labor", "label": "Direct labor and overtime", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "insurance", "label": "Insurance and benefits", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "new_prog", "label": "New programs and other", "src": null, "fmt": null, "cols": null, "help": null}], "seed": []}, {"id": "balance_sheet", "section": "Financials", "title": "Balance sheet", "slides": [9], "owner": "Controller", "cadence": "Quarterly, after close", "source": "sql", "units": "$mm", "kind": "grid", "cols": [{"key": "pyq", "label": "PY Qtr", "type": "num", "src": null, "choices": null}, {"key": "fye", "label": "FYE", "type": "num", "src": null, "choices": null}, {"key": "prq", "label": "Prior Qtr", "type": "num", "src": null, "choices": null}, {"key": "cur", "label": "Current", "type": "num", "src": null, "choices": null}], "note": "", "rows": [{"key": "cash", "label": "Cash", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "restricted", "label": "Restricted cash and escrows", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "ar", "label": "Accounts receivable, net", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "prepaid", "label": "Prepaid insurance and other", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "ppe", "label": "Property and equipment, net", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "goodwill", "label": "Goodwill, intangibles and other", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "ap", "label": "Accounts payable", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "accrued", "label": "Accrued payroll and reserves", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "revolver", "label": "Revolving credit facility", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "term", "label": "Term loan and seller note", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "equity", "label": "Total equity", "src": null, "fmt": null, "cols": null, "help": null}], "seed": []}, {"id": "kpis", "section": "Operations", "title": "Operating KPIs", "slides": [3, 10], "owner": "COO / Revenue cycle", "cadence": "Monthly", "source": "spreadsheet", "units": "mixed", "kind": "grid", "cols": [{"key": "q", "label": "Quarter", "type": "num", "src": null, "choices": null}, {"key": "bud", "label": "Budget", "type": "num", "src": null, "choices": null}, {"key": "py", "label": "Prior Yr", "type": "num", "src": null, "choices": null}, {"key": "ytd", "label": "YTD", "type": "num", "src": null, "choices": null}, {"key": "ytdb", "label": "YTD Bud.", "type": "num", "src": null, "choices": null}, {"key": "ltm", "label": "LTM", "type": "num", "src": null, "choices": null}], "note": "Percentages as whole numbers: 12.5 means 12.5%.", "rows": [{"key": "adc", "label": "Average daily census", "src": null, "fmt": "int", "cols": null, "help": "Census report"}, {"key": "occupancy", "label": "Occupancy (%)", "src": null, "fmt": "pct", "cols": null, "help": "Census report"}, {"key": "admissions", "label": "New admissions", "src": null, "fmt": "int", "cols": null, "help": "Census report"}, {"key": "vacancies", "label": "DSP vacancies (open roles)", "src": "api", "fmt": "int", "cols": null, "help": "HRIS"}, {"key": "turnover", "label": "DSP turnover, annualized (%)", "src": "api", "fmt": "pct", "cols": null, "help": "Payroll / HRIS"}, {"key": "overtime", "label": "Overtime (% of hours)", "src": "api", "fmt": "pct", "cols": null, "help": "Payroll"}, {"key": "agency", "label": "Agency hours (% of hours)", "src": null, "fmt": "pct", "cols": null, "help": "Accounts payable"}, {"key": "dso", "label": "Days sales outstanding", "src": "sql", "fmt": "int", "cols": null, "help": "Billing system"}, {"key": "ar90", "label": "AR over 90 days (%)", "src": "sql", "fmt": "pct", "cols": null, "help": "Billing system"}, {"key": "unbilled", "label": "Unbilled services ($mm)", "src": "sql", "fmt": null, "cols": null, "help": "Billing system"}], "seed": []}, {"id": "census_program", "section": "Operations", "title": "Census by program", "slides": [11], "owner": "Program directors", "cadence": "Monthly", "source": "spreadsheet", "units": "people", "kind": "grid", "cols": [{"key": "capacity", "label": "Capacity", "type": "num", "src": null, "choices": null}, {"key": "census", "label": "Census", "type": "num", "src": null, "choices": null}, {"key": "prior", "label": "Prior Qtr", "type": "num", "src": null, "choices": null}, {"key": "budget", "label": "Budget", "type": "num", "src": null, "choices": null}, {"key": "admits", "label": "Admits", "type": "num", "src": null, "choices": null}, {"key": "discharges", "label": "Discharges", "type": "num", "src": null, "choices": null}, {"key": "waitlist", "label": "Waitlist", "type": "num", "src": "manual", "choices": null}], "note": "Capacity only for licensed residential programs. Waitlist is entered by hand.", "rows": [{"key": "supported_living", "label": "Supported living", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "group_homes", "label": "Group homes", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "crisis", "label": "Crisis services", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "childrens", "label": "Children's services", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "autism", "label": "Autism", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "day", "label": "Day services", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "case_mgmt", "label": "Case management", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "home_health", "label": "Home health", "src": null, "fmt": null, "cols": null, "help": null}], "seed": []}, {"id": "overtime_state", "section": "Operations", "title": "Overtime vs. target by state", "slides": [12], "owner": "HR / Payroll", "cadence": "Monthly", "source": "api", "units": "% pts", "kind": "grid", "cols": [{"key": "pts", "label": "Overtime vs. target (pts)", "type": "num", "src": null, "choices": null}], "note": "", "rows": [{"key": "in", "label": "Indiana", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "ga", "label": "Georgia", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "nj", "label": "New Jersey", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "mo", "label": "Missouri", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "oh", "label": "Ohio", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "nh", "label": "New Hampshire", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "ct", "label": "Connecticut", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "md", "label": "Maryland", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "vt", "label": "Vermont", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "ca", "label": "California", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "az", "label": "Arizona", "src": null, "fmt": null, "cols": null, "help": null}], "seed": []}, {"id": "labor_bridge", "section": "Operations", "title": "Direct labor bridge", "slides": [12], "owner": "FP&A", "cadence": "Quarterly", "source": "spreadsheet", "units": "$mm", "kind": "grid", "cols": [{"key": "val", "label": "Amount", "type": "num", "src": null, "choices": null}], "note": "", "rows": [{"key": "py", "label": "Prior-year direct labor", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "census", "label": "Census and volume", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "wage", "label": "Wage rate increases", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "overtime", "label": "Overtime", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "agency", "label": "Agency and contract labor", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "benefits", "label": "Benefits and payroll taxes", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "cur", "label": "Current direct labor", "src": null, "fmt": null, "cols": null, "help": null}], "seed": []}, {"id": "cash13", "section": "Cash and Debt", "title": "13-week cash flow", "slides": [13], "owner": "Treasury", "cadence": "Weekly", "source": "spreadsheet", "units": "$000s", "kind": "grid", "cols": [{"key": "w1", "label": "Wk 1", "type": "num", "src": null, "choices": null}, {"key": "w2", "label": "Wk 2", "type": "num", "src": null, "choices": null}, {"key": "w3", "label": "Wk 3", "type": "num", "src": null, "choices": null}, {"key": "w4", "label": "Wk 4", "type": "num", "src": null, "choices": null}, {"key": "w5", "label": "Wk 5", "type": "num", "src": null, "choices": null}, {"key": "w6", "label": "Wk 6", "type": "num", "src": null, "choices": null}, {"key": "w7", "label": "Wk 7", "type": "num", "src": null, "choices": null}, {"key": "w8", "label": "Wk 8", "type": "num", "src": null, "choices": null}, {"key": "w9", "label": "Wk 9", "type": "num", "src": null, "choices": null}, {"key": "w10", "label": "Wk 10", "type": "num", "src": null, "choices": null}, {"key": "w11", "label": "Wk 11", "type": "num", "src": null, "choices": null}, {"key": "w12", "label": "Wk 12", "type": "num", "src": null, "choices": null}, {"key": "w13", "label": "Wk 13", "type": "num", "src": null, "choices": null}], "note": "Enter disbursements as positive numbers. Beginning cash only for week 1; later weeks roll forward.", "rows": [{"key": "week_end", "label": "Week ending (date)", "src": null, "fmt": "date", "cols": null, "help": null}, {"key": "beg_cash", "label": "Beginning cash balance", "src": null, "fmt": null, "cols": ["w1"], "help": null}, {"key": "medicaid", "label": "Receipts: State Medicaid", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "managed", "label": "Receipts: Managed care and other", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "payroll", "label": "Payroll and benefits", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "rent", "label": "Rent and occupancy", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "insurance", "label": "Insurance and claims", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "vendors", "label": "Vendors and programs", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "interest", "label": "Interest and debt service", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "capex", "label": "Capital expenditures", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "deferred", "label": "Deferred consideration", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "revolver", "label": "Revolver availability", "src": null, "fmt": null, "cols": null, "help": null}], "seed": []}, {"id": "covenants", "section": "Cash and Debt", "title": "Covenant compliance", "slides": [3, 14], "owner": "CFO", "cadence": "Quarterly", "source": "manual", "units": "$mm", "kind": "grid", "cols": [{"key": "prq", "label": "Prior Qtr", "type": "num", "src": null, "choices": null}, {"key": "cur", "label": "Current Qtr", "type": "num", "src": null, "choices": null}, {"key": "next", "label": "Next test", "type": "num", "src": null, "choices": null}, {"key": "pmt1", "label": "Pmt date 1", "type": "num", "src": null, "choices": null}, {"key": "pmt2", "label": "Pmt date 2", "type": "num", "src": null, "choices": null}], "note": "Definitions per the final credit agreement. Leverage cap entered as a multiple, e.g. 5.25.", "rows": [{"key": "ltm_ebitda", "label": "LTM adjusted EBITDA (covenant basis)", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "senior_debt", "label": "Senior debt", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "permitted_cash", "label": "Less: permitted cash", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "cov_max", "label": "Covenant maximum (x)", "src": null, "fmt": "x", "cols": null, "help": null}, {"key": "cash", "label": "Cash", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "revolver", "label": "Revolver availability", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "min_liq", "label": "Minimum liquidity", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "ddtl", "label": "Delayed-draw remaining", "src": null, "fmt": null, "cols": ["cur"], "help": null}], "seed": []}, {"id": "plan_figures", "section": "Cash and Debt", "title": "Liquidity and leverage: budget and prior year", "slides": [3], "owner": "FP&A", "cadence": "Quarterly", "source": "manual", "units": "mixed", "kind": "grid", "cols": [{"key": "bud", "label": "Budget", "type": "num", "src": null, "choices": null}, {"key": "py", "label": "Prior Yr", "type": "num", "src": null, "choices": null}], "note": "", "rows": [{"key": "liquidity", "label": "Total liquidity ($mm)", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "leverage", "label": "Senior net leverage (x)", "src": null, "fmt": "x", "cols": null, "help": null}], "seed": []}, {"id": "capex", "section": "Cash and Debt", "title": "Capex tracker", "slides": [15], "owner": "CFO / Facilities", "cadence": "Monthly", "source": "manual", "units": "$mm", "kind": "list", "cols": [{"key": "name", "label": "Project", "type": "text", "src": null, "choices": null}, {"key": "type", "label": "Type", "type": "text", "src": null, "choices": ["Maintenance", "Growth"]}, {"key": "state", "label": "State", "type": "text", "src": null, "choices": null}, {"key": "budget", "label": "Budget", "type": "num", "src": null, "choices": null}, {"key": "committed", "label": "Committed", "type": "num", "src": null, "choices": null}, {"key": "spent", "label": "Spent", "type": "num", "src": null, "choices": null}, {"key": "completion", "label": "Completion", "type": "text", "src": null, "choices": null}, {"key": "status", "label": "Status", "type": "text", "src": null, "choices": ["On track", "At risk", "Delayed", "Complete"]}, {"key": "owner", "label": "Owner", "type": "text", "src": null, "choices": null}], "note": "", "rows": [], "seed": [{"name": "IT infrastructure refresh", "type": "Maintenance", "state": "All"}, {"name": "Arizona homes", "type": "Growth", "state": "AZ"}, {"name": "New Hampshire program capacity", "type": "Growth", "state": "NH"}, {"name": "Group home repairs and safety", "type": "Maintenance"}, {"name": "Vehicles", "type": "Maintenance", "state": "All"}]}, {"id": "ramp", "section": "Strategy", "title": "New program ramp tracker", "slides": [16], "owner": "Program leads", "cadence": "Monthly", "source": "manual", "units": "$mm", "kind": "grid", "cols": [{"key": "stage", "label": "Stage", "type": "text", "src": null, "choices": ["Licensing", "Ramp", "Mature"]}, {"key": "licensing", "label": "Licensing and enrollment", "type": "text", "src": null, "choices": null}, {"key": "census_a", "label": "Census actual", "type": "num", "src": null, "choices": null}, {"key": "census_p", "label": "Census plan", "type": "num", "src": null, "choices": null}, {"key": "rev_a", "label": "Revenue actual", "type": "num", "src": null, "choices": null}, {"key": "rev_p", "label": "Revenue plan", "type": "num", "src": null, "choices": null}, {"key": "ebitda_a", "label": "EBITDA actual", "type": "num", "src": null, "choices": null}, {"key": "ebitda_p", "label": "EBITDA plan", "type": "num", "src": null, "choices": null}, {"key": "milestone", "label": "Next milestone", "type": "text", "src": null, "choices": null}, {"key": "owner", "label": "Owner", "type": "text", "src": null, "choices": null}], "note": "Census, revenue and EBITDA as actual vs. plan (LTM). Stage: licensing, ramp or mature.", "rows": [{"key": "nh", "label": "New Hampshire (JV)", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "az", "label": "Arizona homes", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "vt", "label": "Vermont program", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "ca", "label": "California program", "src": null, "fmt": null, "cols": null, "help": null}], "seed": []}, {"id": "reimbursement", "section": "Strategy", "title": "Reimbursement and regulation tracker", "slides": [17], "owner": "Government relations", "cadence": "As things change", "source": "manual", "units": "$mm", "kind": "list", "cols": [{"key": "state", "label": "State", "type": "text", "src": null, "choices": null}, {"key": "payer", "label": "Payer or program", "type": "text", "src": null, "choices": null}, {"key": "item", "label": "Item", "type": "text", "src": null, "choices": null}, {"key": "timing", "label": "Timing", "type": "text", "src": null, "choices": null}, {"key": "impact", "label": "Impact ($mm)", "type": "num", "src": null, "choices": null}, {"key": "status", "label": "Status", "type": "text", "src": null, "choices": null}, {"key": "owner", "label": "Owner", "type": "text", "src": null, "choices": null}, {"key": "next", "label": "Next step", "type": "text", "src": null, "choices": null}], "note": "", "rows": [], "seed": [{"state": "GA", "payer": "Crisis services contract", "item": "Contract renewal and admin fee terms"}, {"state": "MD", "payer": "DDA rates", "item": "State budget rate changes"}, {"state": "IN", "payer": "Autism (ABA)", "item": "Medicaid ABA rate changes"}, {"payer": "Provider taxes", "item": "Scheduled provider-tax changes"}, {"state": "All", "payer": "Medicaid enrollment", "item": "Enrollment gaps and moratoria"}, {"state": "NH, AZ, VT, CA", "payer": "Licensing", "item": "New-program licenses"}, {"payer": "Medicare (Home health)", "item": "Enrollment after change of ownership"}]}, {"id": "commentary", "section": "Commentary", "title": "Slide commentary", "slides": [3, 4, 5, 6, 7, 8, 10, 11, 12, 14], "owner": "Section leads", "cadence": "Final 2 weeks", "source": "manual", "units": "text", "kind": "text", "cols": [{"key": "text", "label": "Commentary", "type": "text", "src": null, "choices": null}], "note": "One line per bullet. Leave blank to keep the template prompts in the deck.", "rows": [{"key": "exec", "label": "Executive summary (CEO)", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "is", "label": "Income statement (CFO)", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "recon", "label": "EBITDA reconciliation (CFO)", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "service_line", "label": "Service lines (CFO)", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "state", "label": "States vs. budget (CFO)", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "bridge", "label": "Revenue and EBITDA bridge (CFO)", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "kpis", "label": "Operating KPIs (COO)", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "census", "label": "Census by program (COO)", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "workforce", "label": "Workforce and labor (COO)", "src": null, "fmt": null, "cols": null, "help": null}, {"key": "covenants", "label": "Covenants (CFO)", "src": null, "fmt": null, "cols": null, "help": null}], "seed": []}], "sources": {"manual": "Manual entry", "spreadsheet": "Spreadsheet import", "sql": "SQL pull", "api": "API pull"}};
-const KEY = "board-demo-v1";
+const KEY = "board-demo-v2";
 const SRC = CATALOG.sources;
-let S = JSON.parse(localStorage.getItem(KEY) || '{"cells":{},"signed":{}}');
+let S = JSON.parse(localStorage.getItem(KEY) || '{"packages":[],"cells":{},"signed":{}}');
+let PID = null;
+const C = () => (S.cells[PID] = S.cells[PID] || {});
+const SG = () => (S.signed[PID] = S.signed[PID] || {});
+const pkg = (id) => S.packages.find(p => p.id === (id || PID));
+const locked = () => !!(pkg() && pkg().locked);
+const MN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const iso = (d) => d.toISOString().slice(0, 10);
+function qBounds(y, q) { return [iso(new Date(Date.UTC(y, 3 * q - 3, 1))), iso(new Date(Date.UTC(y, 3 * q, 0)))]; }
+function monthsText(s, e) {
+  const a = new Date(s + "T00:00:00Z"), b = new Date(e + "T00:00:00Z");
+  if (a.getUTCFullYear() === b.getUTCFullYear() && a.getUTCMonth() === b.getUTCMonth()) return `${MN[a.getUTCMonth()]} ${a.getUTCFullYear()}`;
+  if (a.getUTCFullYear() === b.getUTCFullYear()) return `${MN[a.getUTCMonth()]} to ${MN[b.getUTCMonth()]} ${a.getUTCFullYear()}`;
+  return `${MN[a.getUTCMonth()]} ${a.getUTCFullYear()} to ${MN[b.getUTCMonth()]} ${b.getUTCFullYear()}`;
+}
+const sortedPkgs = () => [...S.packages].sort((a, b) => (b.start.localeCompare(a.start)) || (b.end.localeCompare(a.end)));
+// Running trackers carry into each new package; lists start from the starter rows.
+function addPackage(p) {
+  if (S.packages.some(x => x.id === p.id)) return false;
+  const others = sortedPkgs();
+  S.packages.push({ ...p, locked: 0 });
+  S.cells[p.id] = {};
+  for (const id of ["capex", "reimbursement", "ramp"]) {
+    const src = others.find(o => S.cells[o.id] && S.cells[o.id][id] && Object.keys(S.cells[o.id][id]).length);
+    if (src) S.cells[p.id][id] = JSON.parse(JSON.stringify(S.cells[src.id][id]));
+    else if (byId[id].seed.length) { S.cells[p.id][id] = {}; byId[id].seed.forEach((s, i) => S.cells[p.id][id]["r" + (i + 1)] = { ...s }); }
+  }
+  return true;
+}
+// First visit: Q4 2026 and the Dry Run, both open. Every visit: one package per calendar quarter up to today.
+function ensurePackages() {
+  if (!S.packages.length) {
+    addPackage({ id: "dry-run", label: "Dry Run", kind: "custom", start: "2026-08-01", end: "2026-10-31" });
+    const [s, e] = qBounds(2026, 4);
+    addPackage({ id: "2026-Q4", label: "Q4 2026", kind: "quarter", start: s, end: e });
+  }
+  const last = S.packages.filter(p => p.kind === "quarter").map(p => p.start).sort().pop() || "2026-07-01";
+  let y = +last.slice(0, 4), q = Math.floor((+last.slice(5, 7) - 1) / 3) + 1;
+  const now = new Date(), ty = now.getFullYear(), tq = Math.floor(now.getMonth() / 3) + 1;
+  while (y * 4 + q < ty * 4 + tq) {
+    if (q === 4) { y++; q = 1; } else q++;
+    const [s, e] = qBounds(y, q);
+    addPackage({ id: `${y}-Q${q}`, label: `Q${q} ${y}`, kind: "quarter", start: s, end: e });
+  }
+  save();
+}
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const $ = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d; };
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -54,12 +98,12 @@ function pairs(ds) {
   return out;
 }
 const cellSrc = (ds, r, c) => r.src || c.src || ds.source;
-const get = (id, r, c) => (S.cells[id] && S.cells[id][r] && S.cells[id][r][c]) || "";
+const get = (id, r, c) => (C()[id] && C()[id][r] && C()[id][r][c]) || "";
 function setv(id, r, c, v) {
   v = v.trim();
-  S.cells[id] = S.cells[id] || {}; S.cells[id][r] = S.cells[id][r] || {};
-  if (v) S.cells[id][r][c] = v; else delete S.cells[id][r][c];
-  delete S.signed[id]; save();
+  C()[id] = C()[id] || {}; C()[id][r] = C()[id][r] || {};
+  if (v) C()[id][r][c] = v; else delete C()[id][r][c];
+  delete SG()[id]; save();
 }
 const num = (s) => {
   if (s == null || String(s).trim() === "") return null;
@@ -69,12 +113,12 @@ const num = (s) => {
 };
 
 function status(ds) {
-  const data = S.cells[ds.id] || {};
+  const data = C()[ds.id] || {};
   let filled, total = null, state;
-  if (ds.kind === "list") { filled = Object.keys(data).filter(k => Object.keys(data[k]).length).length; state = S.signed[ds.id] ? "signed" : filled ? "progress" : "empty"; }
+  if (ds.kind === "list") { filled = Object.keys(data).filter(k => Object.keys(data[k]).length).length; state = SG()[ds.id] ? "signed" : filled ? "progress" : "empty"; }
   else {
     const p = pairs(ds); total = p.length; filled = p.filter(([r, c]) => get(ds.id, r.key, c.key)).length;
-    state = S.signed[ds.id] ? "signed" : filled === 0 ? "empty" : filled < total ? "progress" : "full";
+    state = SG()[ds.id] ? "signed" : filled === 0 ? "empty" : filled < total ? "progress" : "full";
   }
   const srcs = ds.kind === "list" ? [ds.source] : [...new Set(pairs(ds).map(([r, c]) => cellSrc(ds, r, c)))].sort();
   const pct = state === "signed" ? 100 : total ? Math.round(filled / total * 100) : (filled ? 50 : 0);
@@ -105,11 +149,11 @@ function loadSample() {
   const rnd = (a, b) => a + Math.random() * (b - a);
   for (const ds of CATALOG.datasets) {
     if (["commentary", "cash13", "plan_figures"].includes(ds.id)) continue;
-    S.cells[ds.id] = {};
+    C()[ds.id] = {};
     if (ds.kind === "list") {
       ds.seed.forEach((s, i) => {
-        S.cells[ds.id]["r" + (i + 1)] = {};
-        for (const c of ds.cols) S.cells[ds.id]["r" + (i + 1)][c.key] = s[c.key] || (c.choices ? c.choices[0] : c.type === "num" ? rnd(.2, 3).toFixed(1) : "TBD");
+        C()[ds.id]["r" + (i + 1)] = {};
+        for (const c of ds.cols) C()[ds.id]["r" + (i + 1)][c.key] = s[c.key] || (c.choices ? c.choices[0] : c.type === "num" ? rnd(.2, 3).toFixed(1) : "TBD");
       }); continue;
     }
     for (const [r, c] of pairs(ds)) {
@@ -119,18 +163,18 @@ function loadSample() {
       else if (r.fmt === "x") val = rnd(4, 6).toFixed(2);
       else if (r.fmt === "date") val = "1/8/27";
       else val = rnd(5, 120).toFixed(1);
-      (S.cells[ds.id][r.key] = S.cells[ds.id][r.key] || {})[c.key] = val;
+      (C()[ds.id][r.key] = C()[ds.id][r.key] || {})[c.key] = val;
     }
   }
   for (const c of ["pyq", "fye", "prq", "cur"]) {  // make the balance sheet balance
     const g = (k) => num(get("balance_sheet", k, c));
     const A = ["cash","restricted","ar","prepaid","ppe","goodwill"].reduce((s, k) => s + g(k), 0);
     const L = ["ap","accrued","revolver","term"].reduce((s, k) => s + g(k), 0);
-    S.cells.balance_sheet.equity[c] = (A - L).toFixed(1);
+    C().balance_sheet.equity[c] = (A - L).toFixed(1);
   }
   const g = (k) => num(get("labor_bridge", k, "val"));
-  S.cells.labor_bridge.cur.val = (g("py") + ["census","wage","overtime","agency","benefits"].reduce((s, k) => s + g(k), 0)).toFixed(1);
-  S.signed = { income_statement: 1, balance_sheet: 1, kpis: 1 }; save();
+  C().labor_bridge.cur.val = (g("py") + ["census","wage","overtime","agency","benefits"].reduce((s, k) => s + g(k), 0)).toFixed(1);
+  S.signed[PID] = { income_statement: 1, balance_sheet: 1, kpis: 1 }; save();
 }
 
 function dashboard() {
@@ -138,8 +182,10 @@ function dashboard() {
   CATALOG.datasets.forEach(d => (sections[d.section] = sections[d.section] || []).push(d));
   const sts = CATALOG.datasets.map(status);
   const ready = sts.filter(s => s.state === "signed" || s.state === "full").length;
-  let h = `<div class="row" style="justify-content:space-between"><div><h1>Q2 FY2027</h1><div class="muted">October to December 2026 &middot; ${ready} of ${sts.length} forms complete</div></div>
-  <div class="row"><button class="btn ghost" onclick="loadSample();render()">Load sample data</button><button class="btn ghost" onclick="if(confirm('Clear everything you entered?')){S={cells:{},signed:{}};save();render()}">Clear all</button></div></div>
+  const p = pkg(), L = locked();
+  let h = `<a href="#/" class="small">&larr; All packages</a><div class="row" style="justify-content:space-between"><div><h1>${esc(p.label)} ${L ? '<span class="badge">Closed</span>' : '<span class="badge b-spreadsheet">Open</span>'}</h1><div class="muted">${monthsText(p.start, p.end)} &middot; ${ready} of ${sts.length} forms complete</div></div>
+  <div class="row"><button class="btn ghost small" onclick="pkg().locked=${L ? 0 : 1};save();render()">${L ? "Reopen package" : "Close package"}</button>
+  <button class="btn ghost" ${L ? "disabled" : ""} onclick="loadSample();render()">Load sample data</button><button class="btn ghost" ${L ? "disabled" : ""} onclick="if(confirm('Clear everything you entered in this package?')){S.cells[PID]={};S.signed[PID]={};save();render()}">Clear all</button></div></div>
   <div class="card"><div class="bar" style="height:12px"><i style="width:${Math.round(ready / sts.length * 100)}%"></i></div></div>`;
   const ch = checks();
   if (ch.length) h += `<h2>Numbers that don't tie yet</h2>` + ch.map(c => `<div class="warn">${esc(c)}</div>`).join("");
@@ -147,10 +193,10 @@ function dashboard() {
     h += `<h2>${esc(sec)}</h2><table><tr><th style="width:30%">Form</th><th>Slides</th><th>Owner</th><th>Comes from</th><th>How often</th><th style="width:150px">Progress</th><th></th></tr>`;
     for (const d of items) {
       const s = status(d);
-      h += `<tr><td><a href="#/d/${d.id}"><b>${esc(d.title)}</b></a></td><td class="small">${d.slides.join(", ")}</td><td>${esc(d.owner)}</td>
+      h += `<tr><td><a href="#/p/${PID}/d/${d.id}"><b>${esc(d.title)}</b></a></td><td class="small">${d.slides.join(", ")}</td><td>${esc(d.owner)}</td>
       <td>${s.srcs.map(x => `<span class="badge b-${x}">${SRC[x]}</span>`).join("")}</td><td class="small">${esc(d.cadence)}</td>
       <td><div class="bar"><i style="width:${s.pct}%"></i></div><span class="small st-${s.state}">${stText(s)}</span></td>
-      <td><a class="btn small" href="#/d/${d.id}">Open</a></td></tr>`;
+      <td><a class="btn small" href="#/p/${PID}/d/${d.id}">Open</a></td></tr>`;
     }
     h += "</table>";
   }
@@ -159,20 +205,20 @@ function dashboard() {
 
 function form(id) {
   const ds = byId[id]; if (!ds) return "<p>Not found.</p>";
-  const signed = S.signed[id];
-  let h = `<a href="#/" class="small">&larr; Back to status</a><div class="row" style="justify-content:space-between"><div><h1>${esc(ds.title)}</h1>
+  const signed = SG()[id];
+  let h = `<a href="#/p/${PID}" class="small">&larr; Back to status</a>${locked() ? ' <span class="badge">Closed, read-only</span>' : ""}<div class="row" style="justify-content:space-between"><div><h1>${esc(ds.title)}</h1>
   <div class="muted">Owner: ${esc(ds.owner)} &middot; ${esc(ds.cadence)} &middot; ${ds.units !== "text" && ds.units !== "mixed" ? "Units: " + esc(ds.units) + " &middot; " : ""}Feeds slide ${ds.slides.join(", ")}</div>
   ${ds.note ? `<p>${esc(ds.note)}</p>` : ""}</div>
-  <div>${signed ? `<span class="st-signed">Signed off</span> <button class="btn ghost small" onclick="delete S.signed['${id}'];save();render()">Undo sign-off</button>` : `<button class="btn ghost small" onclick="S.signed['${id}']=1;save();render()">Sign off as final</button>`}</div></div>
+  <div>${locked() ? "" : signed ? `<span class="st-signed">Signed off</span> <button class="btn ghost small" onclick="delete SG()['${id}'];save();render()">Undo sign-off</button>` : `<button class="btn ghost small" onclick="SG()['${id}']=1;save();render()">Sign off as final</button>`}</div></div>
   <div class="card">`;
   if (ds.kind === "list") {
-    const rows = Object.keys(S.cells[id] || {}).sort((a, b) => a.slice(1) - b.slice(1));
+    const rows = Object.keys(C()[id] || {}).sort((a, b) => a.slice(1) - b.slice(1));
     const n = Math.max(rows.length + 2, 6);
     h += `<table class="grid"><tr>${ds.cols.map(c => `<th>${esc(c.label)}</th>`).join("")}</tr>`;
     for (let i = 1; i <= n; i++) h += `<tr>${ds.cols.map(c => cellInput(ds, "r" + i, c)).join("")}</tr>`;
     h += "</table>";
   } else if (ds.kind === "text") {
-    for (const r of ds.rows) h += `<p><b>${esc(r.label)}</b><br><textarea rows="4" data-i="${id}|${r.key}|text">${esc(get(id, r.key, "text"))}</textarea></p>`;
+    for (const r of ds.rows) h += `<p><b>${esc(r.label)}</b><br><textarea rows="4" ${locked() ? "disabled" : ""} data-i="${id}|${r.key}|text">${esc(get(id, r.key, "text"))}</textarea></p>`;
   } else {
     const inputs = new Set(pairs(ds).map(([r, c]) => r.key + "|" + c.key));
     h += `<table class="grid"><tr><th></th>${ds.cols.map(c => `<th>${esc(c.label)}${c.src ? `<br><span class="badge b-${c.src}">${SRC[c.src]}</span>` : ""}</th>`).join("")}</tr>`;
@@ -189,8 +235,8 @@ function form(id) {
 
 function cellInput(ds, rk, c, r) {
   const val = get(ds.id, rk, c.key), cls = (c.type === "num" && !(r && r.fmt === "date")) ? "num" : "";
-  if (c.choices) return `<td><select data-i="${ds.id}|${rk}|${c.key}"><option></option>${c.choices.map(o => `<option ${val === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></td>`;
-  return `<td><input type="text" class="${cls}" data-i="${ds.id}|${rk}|${c.key}" data-num="${cls ? 1 : 0}" value="${esc(val)}"></td>`;
+  if (c.choices) return `<td><select ${locked() ? "disabled" : ""} data-i="${ds.id}|${rk}|${c.key}"><option></option>${c.choices.map(o => `<option ${val === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></td>`;
+  return `<td><input type="text" ${locked() ? "disabled" : ""} class="${cls}" data-i="${ds.id}|${rk}|${c.key}" data-num="${cls ? 1 : 0}" value="${esc(val)}"></td>`;
 }
 
 function sources() {
@@ -198,7 +244,7 @@ function sources() {
   <table><tr><th>Form</th><th>Source</th><th>Owner</th><th>How often</th></tr>`;
   for (const d of CATALOG.datasets) {
     const s = status(d);
-    h += `<tr><td><a href="#/d/${d.id}">${esc(d.title)}</a></td><td>${s.srcs.map(x => `<span class="badge b-${x}">${SRC[x]}</span>`).join("")}</td><td>${esc(d.owner)}</td><td class="small">${esc(d.cadence)}</td></tr>`;
+    h += `<tr><td><a href="#/p/${PID}/d/${d.id}">${esc(d.title)}</a></td><td>${s.srcs.map(x => `<span class="badge b-${x}">${SRC[x]}</span>`).join("")}</td><td>${esc(d.owner)}</td><td class="small">${esc(d.cadence)}</td></tr>`;
   }
   return h + "</table>";
 }
@@ -210,9 +256,47 @@ function exportPage() {
   <div class="card small">Deck building runs in the full version. It fills every table, key figure, chart and commentary box from what's stored here, calculates totals, margins, variances and covenant math, and prints TBD for anything missing.</div>`;
 }
 
+function picker() {
+  const rows = sortedPkgs().map(p => {
+    const prev = PID; PID = p.id;
+    const sts = CATALOG.datasets.map(status);
+    PID = prev;
+    return { p, ready: sts.filter(s => s.state === "signed" || s.state === "full").length, started: sts.filter(s => s.state !== "empty").length, total: sts.length };
+  });
+  let h = `<h1>Board packages</h1><p class="muted">Pick the package you want to work on. A new open package appears at the start of each quarter, newest first.</p>
+  <table><tr><th>Package</th><th>Period</th><th>Status</th><th style="width:220px">Progress</th><th></th></tr>`;
+  for (const r of rows) h += `<tr><td><a href="#/p/${r.p.id}"><b>${esc(r.p.label)}</b></a>${r.p.kind === "custom" ? ' <span class="badge">Custom</span>' : ""}</td>
+    <td>${monthsText(r.p.start, r.p.end)}</td><td>${r.p.locked ? '<span class="badge">Closed</span>' : '<span class="badge b-spreadsheet">Open</span>'}</td>
+    <td><div class="bar"><i style="width:${Math.round(r.ready / r.total * 100)}%"></i></div><span class="small muted">${r.ready} of ${r.total} forms complete, ${r.started} started</span></td>
+    <td><a class="btn small" href="#/p/${r.p.id}">Open</a></td></tr>`;
+  h += `</table><h2>Add a package</h2><div class="card row" style="gap:10px">
+  <label>Name<br><input type="text" id="np-name" placeholder="Dry Run"></label><label>Start<br><input type="date" id="np-start"></label>
+  <label>End<br><input type="date" id="np-end"></label><button class="btn" onclick="newPackage()">Create open package</button></div>
+  <p class="small muted">Everything here lives in your browser only. <a href="#" onclick="if(confirm('Reset the demo to its starting state?')){localStorage.removeItem(KEY);location.hash='#/';location.reload()}return false">Reset the demo</a></p>`;
+  return h;
+}
+function newPackage() {
+  const name = document.getElementById("np-name").value.trim(), s = document.getElementById("np-start").value, e = document.getElementById("np-end").value;
+  if (!name || !s || !e || e < s) { alert("Give the package a name and an end date on or after the start date."); return; }
+  const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + s;
+  if (!addPackage({ id, label: name, kind: "custom", start: s, end: e })) { alert("That package already exists."); return; }
+  save(); location.hash = "#/p/" + id;
+}
+
 function render() {
-  const [, p, id] = (location.hash || "#/").split("/");
-  document.getElementById("app").innerHTML = p === "d" ? form(id) : p === "sources" ? sources() : p === "export" ? exportPage() : dashboard();
+  ensurePackages();
+  const parts = (location.hash || "#/").split("/");  // ["#", "p", pid, "d"|"sources"|"export", id]
+  PID = parts[1] === "p" && pkg(parts[2]) ? parts[2] : null;
+  const nav = document.getElementById("nav"), lab = document.getElementById("pkglabel");
+  let html;
+  if (!PID) { html = picker(); nav.innerHTML = ""; lab.textContent = ""; }
+  else {
+    nav.innerHTML = `<a href="#/p/${PID}">Status</a><a href="#/p/${PID}/sources">Data sources</a><a href="#/p/${PID}/export">Build deck</a>`;
+    lab.textContent = pkg().label;
+    const p = parts[3];
+    html = p === "d" ? form(parts[4]) : p === "sources" ? sources() : p === "export" ? exportPage() : dashboard();
+  }
+  document.getElementById("app").innerHTML = html;
   window.scrollTo(0, 0);
 }
 document.addEventListener("change", (e) => {
