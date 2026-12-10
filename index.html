@@ -89,12 +89,12 @@ function ensurePackages() {
 }
 // One time: the Dry Run package starts with its real commentary.
 function seedDryRun() {
-  if (!S.seeded2 && S.cells["dry-run"]) {
+  if (!S.seeded4 && S.cells["dry-run"]) {  // fill only cells that are still empty, so typed values survive
     for (const [ds, rows] of Object.entries(CATALOG.seed.grid || {})) {
       const t = S.cells["dry-run"][ds] = S.cells["dry-run"][ds] || {};
-      for (const [r, cols] of Object.entries(rows)) t[r] = { ...(t[r] || {}), ...cols };
+      for (const [r, cols] of Object.entries(rows)) { t[r] = t[r] || {}; for (const [c, v] of Object.entries(cols)) if (!t[r][c]) t[r][c] = v; }
     }
-    S.seeded2 = 1;
+    S.seeded4 = 1;
   }
   // Dry Run commentary (restored on request): once per browser.
   if (!S.seeded3 && S.cells["dry-run"]) {
